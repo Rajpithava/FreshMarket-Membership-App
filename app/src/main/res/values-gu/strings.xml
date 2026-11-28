@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ફ્રેશમાર્ટ</string>
+    <string name="app_tagline">તાજી પસંદગી. વધુ વળતર.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">હોમ</string>
+    <string name="nav_shop">શોપ</string>
+    <string name="nav_cart">કાર્ટ</string>
+    <string name="nav_club">ક્લબ</string>
+    <string name="nav_profile">પ્રોફાઇલ</string>
+
+    <!-- Onboarding & Auth -->
+    <string name="onboarding_title_1">ખેતર જેવી તાજી કરિયાણાની વસ્તુઓ</string>
+    <string name="onboarding_desc_1">તાજા ફળો, શાકભાજી, દૂધ, લોટ, દાળ અને રોજિંદા જીવનની વસ્તુઓ સીધી તમારા ઘરે.</string>
+    <string name="onboarding_title_2">કસ્ટમ ફેમિલી મેમ્બરશિપ</string>
+    <string name="onboarding_desc_2">દરેક ઓર્ડર પર ૧૦% સુધીની બચત, ૪% સુધી કેશબેક અને ૪ પરિવારના સભ્યો મફતમાં ઉમેરો.</string>
+    <string name="onboarding_title_3">ડિજિટલ QR કાર્ડ અને રિવોર્ડ્સ</string>
+    <string name="onboarding_desc_3">સ્ટોરમાં QR કાર્ડ બતાવો, લોયલ્ટી પોઈન્ટ્સ મેળવો, જન્મદિવસ બોનસ મેળવો અને ઓર્ડર ટ્રેક કરો.</string>
+    <string name="action_next">આગળ</string>
+    <string name="action_skip">છોડો</string>
+    <string name="action_get_started">શરૂ કરો</string>
+    <string name="auth_welcome_title">ફ્રેશમાર્ટમાં આપનું સ્વાગત છે</string>
+    <string name="auth_welcome_subtitle">તમારું કાર્ટ, મેમ્બરશિપ કાર્ડ, પરિવારના સભ્યો અને રિવોર્ડ્સ સિંક કરવા માટે Google વડે સાઇન ઇન કરો.</string>
+    <string name="auth_google_button">Google વડે સાઇન ઇન કરો</string>
+    <string name="auth_signing_in">સાઇન ઇન થઈ રહ્યું છે…</string>
+    <string name="auth_security_note">Firebase Auth અને ઝીરો-ટ્રસ્ટ Firestore નિયમો દ્વારા સુરક્ષિત.</string>
+
+    <!-- Home & Catalog -->
+    <string name="search_hint">દૂધ, લોટ, ચોખા, ફળો શોધો…</string>
+    <string name="section_categories">કેટેગરી મુજબ ખરીદી</string>
+    <string name="section_featured">ખાસ પસંદગી</string>
+    <string name="section_bestsellers">સૌથી વધુ વેચાતા</string>
+    <string name="section_offers">આજની ઓફર્સ</string>
+    <string name="section_testimonials">ફ્રેશમાર્ટ પરિવારોના અભિપ્રાયો</string>
+    <string name="action_see_all">બધું જુઓ</string>
+    <string name="action_add_to_cart">કાર્ટમાં ઉમેરો</string>
+    <string name="action_out_of_stock">સ્ટોકમાં નથી</string>
+    <string name="label_in_stock">સ્ટોકમાં (%1$d બાકી)</string>
+    <string name="label_sort_popular">લોકપ્રિય</string>
+    <string name="label_sort_price_low">કિંમત: ઓછીથી વધુ</string>
+    <string name="label_sort_price_high">કિંમત: વધુથી ઓછી</string>
+    <string name="label_all_categories">બધા</string>
+    <string name="label_reviews">રેટિંગ્સ અને સમીક્ષાઓ</string>
+    <string name="action_write_review">સમીક્ષા લખો</string>
+    <string name="empty_catalog_title">સ્ટોર કેટલોગ ખાલી છે</string>
+    <string name="empty_catalog_desc">૪૦ ભારતીય કરિયાણાની વસ્તુઓ, ૬ કેટેગરી, પ્લાન અને કૂપન ઉમેરવા માટે functions/seed.js સ્ક્રિપ્ટ ચલાવો.</string>
+
+    <!-- Cart & Checkout -->
+    <string name="cart_title">તમારું બાસ્કેટ</string>
+    <string name="cart_empty_title">તમારું બાસ્કેટ ખાલી છે</string>
+    <string name="cart_empty_desc">ખરીદી શરૂ કરવા માટે તાજા શાકભાજી, ડેરી અને અનાજ પસંદ કરો.</string>
+    <string name="coupon_hint">કૂપન કોડ દાખલ કરો (જેમ કે WELCOME50)</string>
+    <string name="action_apply">લાગુ કરો</string>
+    <string name="label_subtotal">પેટા-કુલ</string>
+    <string name="label_membership_discount">મેમ્બરશિપ બચત</string>
+    <string name="label_coupon_discount">કૂપન ડિસ્કાઉન્ટ</string>
+    <string name="label_delivery_fee">ડિલિવરી ચાર્જ</string>
+    <string name="label_gst">GST (૫% CGST+SGST)</string>
+    <string name="label_grand_total">કુલ રકમ</string>
+    <string name="action_proceed_checkout">ચેકઆઉટ પર જાઓ</string>
+    <string name="checkout_title">ચેકઆઉટ</string>
+    <string name="label_fulfillment">ડિલિવરી વિકલ્પ</string>
+    <string name="fulfillment_delivery">હોમ ડિલિવરી</string>
+    <string name="fulfillment_pickup">સ્ટોર પિકઅપ</string>
+    <string name="label_delivery_slot">પસંદગીનો સમય</string>
+    <string name="label_saved_addresses">ડિલિવરી સરનામું</string>
+    <string name="action_add_address">નવું સરનામું ઉમેરો</string>
+    <string name="label_payment_method">ચુકવણીની રીત</string>
+    <string name="payment_razorpay">Razorpay (UPI / કાર્ડ / નેટબેંકિંગ)</string>
+    <string name="payment_cod">કેશ ઓન ડિલિવરી (≤ ₹૨,૦૦૦ ઓર્ડર)</string>
+    <string name="action_place_order">ઓર્ડર કન્ફર્મ કરો</string>
+    <string name="payment_success_title">ઓર્ડર કન્ફર્મ થયો!</string>
+    <string name="payment_failed_title">ચુકવણી પૂર્ણ થઈ નથી</string>
+    <string name="action_track_order">ઓર્ડર ટ્રેક કરો</string>
+    <string name="action_back_home">હોમ પર પાછા જાઓ</string>
+    <string name="order_tracking_title">ઓર્ડર ટ્રેકિંગ</string>
+
+    <!-- Membership & Family & Digital Card -->
+    <string name="membership_title">ફ્રેશમાર્ટ ક્લબ</string>
+    <string name="membership_subtitle">લાઇવ કિંમત કેલ્ક્યુલેટર સાથે તમારો ફેમિલી પ્લાન પસંદ કરો. અંતિમ રકમ સર્વર પર ચકાસાય છે.</string>
+    <string name="action_customize_plan">પ્લાન કસ્ટમાઇઝ કરો</string>
+    <string name="action_open_card">ડિજિટલ QR કાર્ડ</string>
+    <string name="action_manage_family">પરિવારના સભ્યો</string>
+    <string name="calc_title">મેમ્બરશિપ કસ્ટમાઇઝ કરો</string>
+    <string name="calc_duration">અવધિ (મહિના)</string>
+    <string name="calc_extra_family">વધારાના સભ્યો (૪ સામેલ, ₹૭૯/મહિનો)</string>
+    <string name="calc_addons">માસિક એડ-ઓન્સ</string>
+    <string name="addon_priority">પ્રાયોરિટી એક્સપ્રેસ ડિલિવરી (₹૪૯/મહિનો)</string>
+    <string name="addon_birthday">જન્મદિવસ બોનસ (₹૧૯/મહિનો)</string>
+    <string name="addon_cashback">વધારાનું +૨% કેશબેક (₹૩૯/મહિનો)</string>
+    <string name="calc_pay_now">Razorpay વડે એક્ટિવેટ કરો</string>
+    <string name="calc_activate_basic">મફત બેઝિક પ્લાન એક્ટિવેટ કરો</string>
+    <string name="family_title">પરિવારના સભ્યો</string>
+    <string name="action_add_family">સભ્ય ઉમેરો</string>
+    <string name="card_title">ડિજિટલ મેમ્બરશિપ કાર્ડ</string>
+    <string name="action_save_png">PNG સેવ કરો</string>
+    <string name="action_save_pdf">PDF એક્સપોર્ટ કરો</string>
+
+    <!-- Dashboard, Loyalty, Settings, Admin -->
+    <string name="dashboard_title">મારું ફ્રેશમાર્ટ</string>
+    <string name="loyalty_title">લોયલ્ટી અને રિવોર્ડ્સ</string>
+    <string name="settings_title">સેટિંગ્સ</string>
+    <string name="label_language">ભાષા</string>
+    <string name="label_dark_theme">ડાર્ક થીમ</string>
+    <string name="action_logout">સાઇન આઉટ</string>
+    <string name="admin_title">એડમિન કંટ્રોલ સેન્ટર</string>
+    <string name="action_open_admin">એડમિન કન્સોલ</string>
+    <string name="action_scan_qr">મેમ્બર QR ચકાસો</string>
+    <string name="action_add_product">પ્રોડક્ટ ઉમેરો</string>
+    <string name="action_add_coupon">કૂપન ઉમેરો</string>
+    <string name="label_offline_banner">તમે ઓફલાઇન છો. કેશ્ડ ડેટા બતાવવામાં આવી રહ્યો છે.</string>
+    <string name="label_loading">લોડ થઈ રહ્યું છે…</string>
+    <string name="label_retry">ફરી પ્રયાસ કરો</string>
+    <string name="label_cancel">રદ કરો</string>
+    <string name="label_save">સેવ કરો</string>
+    <string name="label_delete">કાઢી નાખો</string>
+</resources>

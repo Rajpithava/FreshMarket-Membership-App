@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FreshMart</string>
+    <string name="app_tagline">Fresh Choices. Better Rewards.</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_shop">Shop</string>
+    <string name="nav_cart">Cart</string>
+    <string name="nav_club">Club</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Onboarding & Auth -->
+    <string name="onboarding_title_1">Farm-Fresh Indian Groceries</string>
+    <string name="onboarding_desc_1">Handpicked fruits, vegetables, dairy, atta, dal, and daily essentials delivered fresh to your doorstep.</string>
+    <string name="onboarding_title_2">Custom Family Membership</string>
+    <string name="onboarding_desc_2">Save up to 10% on every order, earn up to 4% cashback, and share perks with up to 4 family members included.</string>
+    <string name="onboarding_title_3">Instant QR Card &amp; Rewards</string>
+    <string name="onboarding_desc_3">Flash your digital QR card in store, collect loyalty points, unlock birthday bonuses, and track every order live.</string>
+    <string name="action_next">Next</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="auth_welcome_title">Welcome to FreshMart</string>
+    <string name="auth_welcome_subtitle">Sign in with your Google account to sync your cart, membership card, family members, and rewards.</string>
+    <string name="auth_google_button">Sign in with Google</string>
+    <string name="auth_signing_in">Signing you in…</string>
+    <string name="auth_mode_login">Member Login</string>
+    <string name="auth_mode_register">Register Member</string>
+    <string name="auth_full_name_hint">Full Name (optional)</string>
+    <string name="auth_phone_hint">Mobile Number (optional)</string>
+    <string name="auth_select_membership">Select Membership Tier (5 Plans)</string>
+    <string name="auth_security_note">Secured by Firebase Google Sign-In &amp; Cloud Firestore. Your selected membership tier, cart, and orders sync automatically.</string>
+
+    <!-- Home & Catalog -->
+    <string name="search_hint">Search milk, atta, rice, fruits…</string>
+    <string name="section_categories">Shop by Category</string>
+    <string name="section_featured">Featured Picks</string>
+    <string name="section_bestsellers">Best Sellers</string>
+    <string name="section_offers">Today\'s Offers</string>
+    <string name="section_testimonials">Loved by FreshMart Families</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_add_to_cart">Add to Cart</string>
+    <string name="action_out_of_stock">Out of Stock</string>
+    <string name="label_in_stock">In Stock (%1$d left)</string>
+    <string name="label_sort_popular">Popular</string>
+    <string name="label_sort_price_low">Price: Low to High</string>
+    <string name="label_sort_price_high">Price: High to Low</string>
+    <string name="label_all_categories">All</string>
+    <string name="label_reviews">Ratings &amp; Reviews</string>
+    <string name="action_write_review">Write a Review</string>
+    <string name="empty_catalog_title">Store Catalog Ready to Load</string>
+    <string name="empty_catalog_desc">Tap below to load 6 grocery categories, 40 Indian products, 5 membership plans (Basic, Bronze, Silver, Gold, Platinum), and coupons directly into your Firebase database.</string>
+    <string name="action_seed_catalog">Load 40 Products &amp; Categories into Firebase</string>
+
+    <!-- Cart & Checkout -->
+    <string name="cart_title">Your Basket</string>
+    <string name="cart_empty_title">Your Basket is Empty</string>
+    <string name="cart_empty_desc">Browse fresh vegetables, dairy, and pantry staples to start filling your basket.</string>
+    <string name="coupon_hint">Enter coupon (e.g. WELCOME50)</string>
+    <string name="action_apply">Apply</string>
+    <string name="label_subtotal">Subtotal</string>
+    <string name="label_membership_discount">Membership Savings</string>
+    <string name="label_coupon_discount">Coupon Discount</string>
+    <string name="label_delivery_fee">Delivery Fee</string>
+    <string name="label_gst">GST (5% CGST+SGST)</string>
+    <string name="label_grand_total">Grand Total</string>
+    <string name="action_proceed_checkout">Proceed to Checkout</string>
+    <string name="checkout_title">Checkout</string>
+    <string name="label_fulfillment">Fulfillment Method</string>
+    <string name="fulfillment_delivery">Home Delivery</string>
+    <string name="fulfillment_pickup">Store Pickup</string>
+    <string name="label_delivery_slot">Preferred Slot</string>
+    <string name="label_saved_addresses">Delivery Address</string>
+    <string name="action_add_address">Add Address</string>
+    <string name="label_payment_method">Payment Method</string>
+    <string name="payment_razorpay">Razorpay (UPI / Card / NetBanking)</string>
+    <string name="payment_cod">Cash on Delivery (Orders ≤ ₹25,000)</string>
+    <string name="action_place_order">Place Order</string>
+    <string name="payment_success_title">Order Confirmed!</string>
+    <string name="payment_failed_title">Payment Did Not Complete</string>
+    <string name="action_track_order">Track Order</string>
+    <string name="action_back_home">Back to Home</string>
+    <string name="order_tracking_title">Order Tracking</string>
+
+    <!-- Membership & Family & Digital Card -->
+    <string name="membership_title">FreshMart Club</string>
+    <string name="membership_subtitle">Customize your family plan with live savings calculation. Final pricing is verified securely on the server.</string>
+    <string name="action_customize_plan">Customize Plan</string>
+    <string name="action_open_card">Digital QR Card</string>
+    <string name="action_manage_family">Family Members</string>
+    <string name="calc_title">Customize Membership</string>
+    <string name="calc_duration">Duration (Months)</string>
+    <string name="calc_extra_family">Extra Family Members (4 Included, ₹79/mo each)</string>
+    <string name="calc_addons">Monthly Add-ons</string>
+    <string name="addon_priority">Priority Express Delivery (₹49/mo)</string>
+    <string name="addon_birthday">Birthday Celebration Bonus (₹19/mo)</string>
+    <string name="addon_cashback">Extra +2% Cashback Boost (₹39/mo)</string>
+    <string name="calc_pay_now">Activate with Razorpay</string>
+    <string name="calc_save_direct">Activate &amp; Save Plan to Firebase</string>
+    <string name="calc_activate_basic">Activate Free Basic Plan</string>
+    <string name="family_title">Family Members</string>
+    <string name="action_add_family">Add Family Member</string>
+    <string name="card_title">Digital Membership Card</string>
+    <string name="action_save_png">Save PNG</string>
+    <string name="action_save_pdf">Export PDF</string>
+
+    <!-- Dashboard, Loyalty, Settings, Admin, Database Viewer -->
+    <string name="dashboard_title">My FreshMart</string>
+    <string name="loyalty_title">Loyalty &amp; Rewards</string>
+    <string name="settings_title">Settings</string>
+    <string name="label_language">Language</string>
+    <string name="label_dark_theme">Dark Theme</string>
+    <string name="action_logout">Sign Out</string>
+    <string name="admin_title">Admin Control Center</string>
+    <string name="action_open_admin">Admin Console</string>
+    <string name="action_open_database">View Firebase Database</string>
+    <string name="database_viewer_title">Firebase Database Viewer</string>
+    <string name="action_scan_qr">Verify Member QR</string>
+    <string name="action_add_product">Add Product</string>
+    <string name="action_add_coupon">Add Coupon</string>
+    <string name="label_offline_banner">You are offline. Showing cached data where available.</string>
+    <string name="label_loading">Loading…</string>
+    <string name="label_retry">Retry</string>
+    <string name="label_cancel">Cancel</string>
+    <string name="label_save">Save</string>
+    <string name="label_delete">Delete</string>
+</resources>

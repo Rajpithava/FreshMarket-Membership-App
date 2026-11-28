@@ -1,0 +1,356 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated FreshMart shopper profile, addresses, wishlist, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "membershipTier": { "type": "string", "enum": ["BASIC", "BRONZE", "SILVER", "GOLD", "PLATINUM"] },
+        "birthday": { "type": "string", "description": "YYYY-MM-DD" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "gu"] },
+        "darkMode": { "type": "boolean" },
+        "referralCode": { "type": "string" },
+        "referredBy": { "type": "string" },
+        "fcmToken": { "type": "string" },
+        "addresses": { "type": "array", "description": "Saved address maps (max 10)" },
+        "wishlistIds": { "type": "array", "description": "Saved product IDs (max 100)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "fullName", "createdAt", "updatedAt"]
+    },
+    "Cart": {
+      "title": "Cart",
+      "description": "Persistent shopping cart synced in Cloud Firestore (doc id = uid).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "items": { "type": "array" },
+        "couponCode": { "type": "string" },
+        "fulfillmentType": { "type": "string", "enum": ["DELIVERY", "PICKUP"] },
+        "subtotal": { "type": "number" },
+        "membershipDiscount": { "type": "number" },
+        "couponDiscount": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "grandTotal": { "type": "number" },
+        "itemCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "items", "subtotal", "grandTotal", "itemCount", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Supermarket product category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameGu": { "type": "string" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "displayOrder": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "displayOrder", "active"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Indian grocery product with INR pricing, stock, and popularity.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nameGu": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "categoryName": { "type": "string" },
+        "unit": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "mrp": { "type": "number" },
+        "stock": { "type": "integer" },
+        "popularity": { "type": "integer" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "imageUrl": { "type": "string" },
+        "galleryUrls": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "onOffer": { "type": "boolean" },
+        "offerBadge": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "categoryId", "price", "mrp", "stock", "popularity", "active"]
+    },
+    "MembershipPlan": {
+      "title": "MembershipPlan",
+      "description": "FreshMart membership tier definition.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "enum": ["BASIC", "BRONZE", "SILVER", "GOLD", "PLATINUM"] },
+        "name": { "type": "string" },
+        "monthlyPrice": { "type": "number" },
+        "discountPercent": { "type": "number" },
+        "cashbackPercent": { "type": "number" },
+        "freeDelivery": { "type": "boolean" },
+        "includedFamilyMembers": { "type": "integer" },
+        "extraMemberMonthlyFee": { "type": "number" },
+        "tagline": { "type": "string" },
+        "perks": { "type": "array" },
+        "displayOrder": { "type": "integer" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["code", "name", "monthlyPrice", "discountPercent", "cashbackPercent", "active"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Active customer membership record (doc id = uid).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "membershipId": { "type": "string" },
+        "planCode": { "type": "string", "enum": ["BASIC", "BRONZE", "SILVER", "GOLD", "PLATINUM"] },
+        "planName": { "type": "string" },
+        "durationMonths": { "type": "integer" },
+        "extraFamilyCount": { "type": "integer" },
+        "priorityDelivery": { "type": "boolean" },
+        "birthdayBonus": { "type": "boolean" },
+        "extraCashback": { "type": "boolean" },
+        "discountPercent": { "type": "number" },
+        "cashbackPercent": { "type": "number" },
+        "freeDelivery": { "type": "boolean" },
+        "totalPaid": { "type": "number" },
+        "status": { "type": "string", "enum": ["ACTIVE", "EXPIRED", "CANCELLED"] },
+        "qrPayload": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "membershipId", "planCode", "status"]
+    },
+    "FamilyMember": {
+      "title": "FamilyMember",
+      "description": "Household member attached to a FreshMart membership.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "relation": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "slotType": { "type": "string", "enum": ["INCLUDED", "EXTRA_PAID"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "relation", "slotType", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer supermarket order with GST summary and status timeline.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "invoiceNumber": { "type": "string" },
+        "items": { "type": "array" },
+        "fulfillmentType": { "type": "string", "enum": ["DELIVERY", "PICKUP"] },
+        "deliverySlot": { "type": "string" },
+        "shippingAddress": { "type": "string" },
+        "couponCode": { "type": "string" },
+        "subtotal": { "type": "number" },
+        "membershipDiscount": { "type": "number" },
+        "couponDiscount": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["RAZORPAY", "COD"] },
+        "paymentStatus": { "type": "string", "enum": ["PENDING", "PAID", "FAILED"] },
+        "status": { "type": "string", "enum": ["PLACED", "CONFIRMED", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"] },
+        "razorpayOrderId": { "type": "string" },
+        "razorpayPaymentId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "invoiceNumber", "items", "fulfillmentType", "totalAmount", "paymentMethod", "paymentStatus", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Server-verified Razorpay payment record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "purpose": { "type": "string", "enum": ["MEMBERSHIP", "SHOP_ORDER"] },
+        "referenceId": { "type": "string" },
+        "razorpayOrderId": { "type": "string" },
+        "razorpayPaymentId": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "status": { "type": "string", "enum": ["VERIFIED", "FAILED", "REFUNDED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "purpose", "amount", "status", "createdAt"]
+    },
+    "PendingOrder": {
+      "title": "PendingOrder",
+      "description": "Pre-verification server-computed Razorpay order snapshot.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "purpose": { "type": "string", "enum": ["MEMBERSHIP", "SHOP_ORDER"] },
+        "razorpayOrderId": { "type": "string" },
+        "amountPaise": { "type": "integer" },
+        "status": { "type": "string", "enum": ["CREATED", "VERIFIED", "EXPIRED"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "purpose", "razorpayOrderId", "amountPaise", "status"]
+    },
+    "Loyalty": {
+      "title": "Loyalty",
+      "description": "Server-managed customer reward points, cashback wallet, and referral stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "points": { "type": "integer" },
+        "lifetimePoints": { "type": "integer" },
+        "cashbackBalance": { "type": "number" },
+        "referralCount": { "type": "integer" },
+        "birthdayRewardYear": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "points", "cashbackBalance"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "discountType": { "type": "string", "enum": ["FLAT", "PERCENT"] },
+        "discountValue": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "eligibleCategoryId": { "type": "string" },
+        "eligibleTiers": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "discountType", "discountValue", "minOrderAmount", "active"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review or store testimonial.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "testimonial": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "userId", "authorName", "rating", "comment", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification inbox item for orders, membership, and offers.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["ORDER", "MEMBERSHIP", "REWARD", "OFFER", "SYSTEM"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "read", "createdAt", "updatedAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Server-managed FreshMart admin registry backing RBAC.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "role", "active"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles, selected membership tier, saved addresses, and wishlist."
+    },
+    "/carts/{userId}": {
+      "schema": { "$ref": "#/entities/Cart" },
+      "description": "Persistent shopping cart items and live GST totals per user."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Store grocery categories."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Grocery catalog items."
+    },
+    "/membershipPlans/{planId}": {
+      "schema": { "$ref": "#/entities/MembershipPlan" },
+      "description": "Basic, Bronze, Silver, Gold, Platinum plan definitions."
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Active user subscriptions (doc id = uid)."
+    },
+    "/familyMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/FamilyMember" },
+      "description": "Family members attached to a user's membership."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer grocery orders and tracking status."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Server-verified payment transactions (Cloud Functions write only)."
+    },
+    "/pendingOrders/{pendingId}": {
+      "schema": { "$ref": "#/entities/PendingOrder" },
+      "description": "Server-created Razorpay order intents (Cloud Functions write only)."
+    },
+    "/loyalty/{userId}": {
+      "schema": { "$ref": "#/entities/Loyalty" },
+      "description": "Customer loyalty points and cashback wallet (Cloud Functions write only)."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Promotional coupon codes."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Product reviews and store testimonials."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications inbox."
+    },
+    "/adminAccounts/{userId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Verified store admin accounts."
+    }
+  }
+}

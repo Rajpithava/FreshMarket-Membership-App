@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FreshMart" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/fm_primary</item>
+        <item name="colorOnPrimary">@color/fm_on_primary</item>
+        <item name="colorPrimaryContainer">@color/fm_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/fm_on_primary_container</item>
+
+        <item name="colorSecondary">@color/fm_secondary</item>
+        <item name="colorOnSecondary">@color/fm_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/fm_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/fm_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/fm_tertiary</item>
+        <item name="colorOnTertiary">@color/fm_on_tertiary</item>
+
+        <item name="android:colorBackground">@color/fm_background</item>
+        <item name="colorSurface">@color/fm_surface</item>
+        <item name="colorSurfaceVariant">@color/fm_surface_variant</item>
+        <item name="colorOnSurface">@color/fm_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/fm_on_surface_variant</item>
+        <item name="colorOutline">@color/fm_outline</item>
+        <item name="colorError">@color/fm_error</item>
+
+        <item name="android:fontFamily">@font/poppins</item>
+        <item name="fontFamily">@font/poppins</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+        <item name="materialCardViewStyle">@style/Widget.FreshMart.CardView</item>
+        <item name="materialButtonStyle">@style/Widget.FreshMart.Button</item>
+    </style>
+
+    <style name="Widget.FreshMart.CardView" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">2dp</item>
+        <item name="cardBackgroundColor">@color/fm_surface</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/fm_outline</item>
+    </style>
+
+    <style name="Widget.FreshMart.Button" parent="Widget.Material3.Button">
+        <item name="cornerRadius">24dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:fontFamily">@font/poppins</item>
+    </style>
+
+    <style name="Widget.FreshMart.Button.Gold" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/fm_secondary</item>
+        <item name="android:textColor">@color/fm_on_secondary</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.FreshMart.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">24dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="strokeColor">@color/fm_primary</item>
+    </style>
+</resources>

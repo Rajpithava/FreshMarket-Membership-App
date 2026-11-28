@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FreshMart" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/fm_primary</item>
+        <item name="colorOnPrimary">@color/fm_on_primary</item>
+        <item name="colorPrimaryContainer">@color/fm_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/fm_on_primary_container</item>
+
+        <item name="colorSecondary">@color/fm_secondary</item>
+        <item name="colorOnSecondary">@color/fm_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/fm_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/fm_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/fm_tertiary</item>
+        <item name="colorOnTertiary">@color/fm_on_tertiary</item>
+
+        <item name="android:colorBackground">@color/fm_background</item>
+        <item name="colorSurface">@color/fm_surface</item>
+        <item name="colorSurfaceVariant">@color/fm_surface_variant</item>
+        <item name="colorOnSurface">@color/fm_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/fm_on_surface_variant</item>
+        <item name="colorOutline">@color/fm_outline</item>
+        <item name="colorError">@color/fm_error</item>
+
+        <item name="android:fontFamily">@font/poppins</item>
+        <item name="fontFamily">@font/poppins</item>
+
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+
+        <item name="materialCardViewStyle">@style/Widget.FreshMart.CardView</item>
+        <item name="materialButtonStyle">@style/Widget.FreshMart.Button</item>
+    </style>
+</resources>

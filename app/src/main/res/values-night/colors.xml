@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FreshMart Brand Palette (Dark) -->
+    <color name="fm_primary">#4ADE80</color>
+    <color name="fm_on_primary">#062814</color>
+    <color name="fm_primary_container">#14532D</color>
+    <color name="fm_on_primary_container">#DCFCE7</color>
+
+    <color name="fm_secondary">#E5C158</color>
+    <color name="fm_on_secondary">#261C00</color>
+    <color name="fm_secondary_container">#423306</color>
+    <color name="fm_on_secondary_container">#FEF3C7</color>
+
+    <color name="fm_tertiary">#34D399</color>
+    <color name="fm_on_tertiary">#042617</color>
+
+    <color name="fm_background">#0B140E</color>
+    <color name="fm_surface">#132018</color>
+    <color name="fm_surface_variant">#1B2D22</color>
+    <color name="fm_on_surface">#EEF5F0</color>
+    <color name="fm_on_surface_variant">#A9BEB0</color>
+    <color name="fm_outline">#2D4536</color>
+
+    <!-- Semantic Status Colors -->
+    <color name="fm_success">#4ADE80</color>
+    <color name="fm_warning">#FBBF24</color>
+    <color name="fm_error">#F87171</color>
+    <color name="fm_white">#FFFFFF</color>
+    <color name="fm_gold">#E5C158</color>
+    <color name="fm_forest_dark">#081F11</color>
+</resources>

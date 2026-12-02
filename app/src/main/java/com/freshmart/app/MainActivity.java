@@ -59,7 +59,16 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private final FirebaseAuth.AuthStateListener authStateListener = firebaseAuth -> {
         FirebaseUser user = firebaseAuth.getCurrentUser();
         if (user != null) {
-            mainViewModel.startUserSession(user.getUid());
+            String uid = user.getUid();
+            if (binding != null) {
+                binding.getRoot().post(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        mainViewModel.startUserSession(uid);
+                    }
+                });
+            } else {
+                mainViewModel.startUserSession(uid);
+            }
         } else {
             mainViewModel.stopUserSession();
         }
@@ -71,8 +80,6 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-
-        Checkout.preload(getApplicationContext());
 
         AppContainer container = ((FreshMartApplication) getApplication()).getAppContainer();
         mainViewModel = new ViewModelProvider(this, new FreshMartViewModelFactory(container))
@@ -112,10 +119,22 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
     private void applyEdgeToEdgeInsets() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootCoordinator, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            binding.statusBarSpacer.getLayoutParams().height = bars.top;
-            binding.statusBarSpacer.requestLayout();
-            binding.bottomNavigation.setPadding(0, 0, 0, bars.bottom);
-            return insets;
+            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+            android.view.ViewGroup.LayoutParams spacerParams = binding.statusBarSpacer.getLayoutParams();
+            if (spacerParams != null && spacerParams.height != bars.top) {
+                spacerParams.height = bars.top;
+                binding.statusBarSpacer.setLayoutParams(spacerParams);
+            }
+            boolean bottomNavVisible = binding.bottomNavigation.getVisibility() == View.VISIBLE;
+            int bottomNavPad = bottomNavVisible ? bars.bottom : 0;
+            if (binding.bottomNavigation.getPaddingBottom() != bottomNavPad) {
+                binding.bottomNavigation.setPadding(0, 0, 0, bottomNavPad);
+            }
+            int rootBottomPad = ime.bottom > 0 ? ime.bottom : (bottomNavVisible ? 0 : bars.bottom);
+            if (v.getPaddingBottom() != rootBottomPad) {
+                v.setPadding(0, 0, 0, rootBottomPad);
+            }
+            return WindowInsetsCompat.CONSUMED;
         });
     }
 
@@ -127,8 +146,11 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
         NavigationUI.setupWithNavController(binding.bottomNavigation, navController);
 
         navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
-            boolean showBottomBar = TOP_LEVEL_DESTINATIONS.contains(destination.getId());
-            binding.bottomNavigation.setVisibility(showBottomBar ? View.VISIBLE : View.GONE);
+            int nextVis = TOP_LEVEL_DESTINATIONS.contains(destination.getId()) ? View.VISIBLE : View.GONE;
+            if (binding.bottomNavigation.getVisibility() != nextVis) {
+                binding.bottomNavigation.setVisibility(nextVis);
+                ViewCompat.requestApplyInsets(binding.rootCoordinator);
+            }
         });
     }
 
@@ -172,7 +194,10 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
 
     private void updateOfflineBanner(boolean offline) {
         if (binding != null) {
-            binding.tvOfflineBanner.setVisibility(offline ? View.VISIBLE : View.GONE);
+            int nextVis = offline ? View.VISIBLE : View.GONE;
+            if (binding.tvOfflineBanner.getVisibility() != nextVis) {
+                binding.tvOfflineBanner.setVisibility(nextVis);
+            }
         }
     }
 
@@ -187,11 +212,18 @@ public class MainActivity extends AppCompatActivity implements PaymentResultWith
             @NonNull String description,
             @Nullable String serverKeyId
     ) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        String keyId = (serverKeyId != null && !serverKeyId.isBlank())
+                ? serverKeyId.trim()
+                : BuildConfig.RAZORPAY_KEY_ID;
+        if (keyId == null || keyId.isBlank()) {
+            mainViewModel.onRazorpayFailure(-1, "Razorpay Key ID is not configured.");
+            return;
+        }
         mainViewModel.setPendingRazorpayPurpose(purpose);
         Checkout checkout = new Checkout();
-        String keyId = (serverKeyId != null && !serverKeyId.isBlank())
-                ? serverKeyId
-                : BuildConfig.RAZORPAY_KEY_ID;
         checkout.setKeyID(keyId);
         checkout.setImage(R.mipmap.ic_launcher);
 

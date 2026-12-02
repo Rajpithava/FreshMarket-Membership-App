@@ -49,9 +49,11 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.VH> {
         if (!cat.getImageUrl().isBlank()) {
             Glide.with(holder.binding.ivCategory)
                     .load(cat.getImageUrl())
+                    .override(128, 128)
                     .placeholder(R.drawable.ic_shop)
                     .error(R.drawable.ic_shop)
                     .circleCrop()
+                    .dontAnimate()
                     .into(holder.binding.ivCategory);
         } else {
             holder.binding.ivCategory.setImageResource(R.drawable.ic_shop);

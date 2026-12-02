@@ -276,3 +276,168 @@ test("Orders, FamilyMembers, Notifications: owner query alignment & COD vs Razor
   await assertFails(bobDb.collection("orders").doc("ord_101").get());
   await assertSucceeds(adminDb.collection("orders").get());
 });
+
+test("Reviews & Testimonials: host can seed and re-seed testimonials; customers cannot forge testimonials", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const adminDb = testEnv.authenticatedContext(ADMIN_UID, { admin: true }).firestore();
+  const t1 = new Date(Date.now() - 4000);
+  const t2 = new Date(Date.now() - 1000);
+
+  // Regular customer cannot create a store testimonial
+  await assertFails(
+    aliceDb.collection("reviews").doc("test_forged").set({
+      productId: "STORE_TESTIMONIAL",
+      userId: ALICE_UID,
+      authorName: "Alice",
+      rating: 5,
+      comment: "Forged testimonial",
+      testimonial: true,
+      createdAt: t1,
+      updatedAt: t1,
+    })
+  );
+
+  // Admin can seed a testimonial and re-seed (overwrite with fresh timestamps)
+  await assertSucceeds(
+    adminDb.collection("reviews").doc("test_1").set({
+      productId: "STORE_TESTIMONIAL",
+      userId: ADMIN_UID,
+      authorName: "Meera Patel",
+      rating: 5,
+      comment: "Great groceries!",
+      testimonial: true,
+      createdAt: t1,
+      updatedAt: t1,
+    })
+  );
+  await assertSucceeds(
+    adminDb.collection("reviews").doc("test_1").set({
+      productId: "STORE_TESTIMONIAL",
+      userId: ADMIN_UID,
+      authorName: "Meera Patel",
+      rating: 5,
+      comment: "Updated store testimonial!",
+      testimonial: true,
+      createdAt: t2,
+      updatedAt: t2,
+    })
+  );
+});
+
+test("Catalog Seed: verified owner email seeds 59 docs without hitting exists() batch limit; adminAccounts chunked batch succeeds", async () => {
+  const ownerUid = "owner_uid_pihavaraj";
+  const ownerDb = testEnv.authenticatedContext(ownerUid, {
+    email: "Pihavaraj@gmail.com",
+    email_verified: true,
+  }).firestore();
+  const now = new Date(Date.now() - 2000);
+
+  // Full 59-document seed (6 categories + 40 products + 5 plans + 4 coupons + 4 testimonials)
+  const batch = ownerDb.batch();
+  for (let i = 1; i <= 6; i++) {
+    batch.set(ownerDb.collection("categories").doc(`cat_${i}`), {
+      name: `Category ${i}`,
+      nameGu: `કેટેગરી ${i}`,
+      iconKey: "veg",
+      displayOrder: i,
+      imageUrl: "https://example.com/cat.jpg",
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  for (let i = 1; i <= 40; i++) {
+    batch.set(ownerDb.collection("products").doc(`prod_${String(i).padStart(2, "0")}`), {
+      name: `Product ${i}`,
+      nameGu: `પ્રોડક્ટ ${i}`,
+      categoryId: "cat_1",
+      categoryName: "Category 1",
+      unit: "1 kg",
+      description: "Fresh grocery item",
+      price: 50 + i,
+      mrp: 60 + i,
+      stock: 50,
+      popularity: 90,
+      ratingAvg: 4.8,
+      ratingCount: 24,
+      imageUrl: "https://example.com/prod.jpg",
+      galleryUrls: ["https://example.com/prod.jpg"],
+      featured: true,
+      bestSeller: true,
+      onOffer: false,
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  for (const code of ["BASIC", "BRONZE", "SILVER", "GOLD", "PLATINUM"]) {
+    batch.set(ownerDb.collection("membershipPlans").doc(code), {
+      code,
+      name: code,
+      monthlyPrice: 49,
+      discountPercent: 2,
+      cashbackPercent: 1,
+      freeDelivery: false,
+      includedFamilyMembers: 4,
+      extraMemberMonthlyFee: 79,
+      tagline: "FreshMart Plan",
+      perks: ["Digital QR Card"],
+      displayOrder: 1,
+      active: true,
+      updatedAt: now,
+    });
+  }
+  for (let i = 1; i <= 4; i++) {
+    batch.set(ownerDb.collection("coupons").doc(`COUPON${i}`), {
+      code: `COUPON${i}`,
+      title: `Coupon ${i}`,
+      description: "Save more",
+      discountType: "FLAT",
+      discountValue: 50,
+      maxDiscount: 50,
+      minOrderAmount: 299,
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+    batch.set(ownerDb.collection("reviews").doc(`test_${i}`), {
+      productId: "STORE_TESTIMONIAL",
+      userId: ownerUid,
+      authorName: `Member ${i}`,
+      rating: 5,
+      comment: "Great fresh groceries!",
+      testimonial: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  await assertSucceeds(batch.commit());
+
+  // Also verify an adminAccounts/{uid} admin can commit a 12-doc chunk safely (under 20 exists() limit)
+  const staffAdminUid = "staff_admin_001";
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("adminAccounts").doc(staffAdminUid).set({
+      userId: staffAdminUid,
+      email: "staff@freshmart.in",
+      role: "ADMIN",
+      active: true,
+    });
+  });
+  const staffDb = testEnv.authenticatedContext(staffAdminUid).firestore();
+  const chunkBatch = staffDb.batch();
+  for (let i = 1; i <= 12; i++) {
+    chunkBatch.set(staffDb.collection("products").doc(`staff_prod_${i}`), {
+      name: `Staff Product ${i}`,
+      categoryId: "cat_1",
+      price: 45,
+      mrp: 55,
+      stock: 40,
+      popularity: 80,
+      active: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+  await assertSucceeds(chunkBatch.commit());
+});
+

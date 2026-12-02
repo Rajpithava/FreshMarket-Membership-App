@@ -103,6 +103,9 @@ public class CartRepository {
         empty.put("grandTotal", 0.0);
         empty.put("itemCount", 0);
         empty.put("updatedAt", FieldValue.serverTimestamp());
-        db.collection(COLLECTION).document(uid).set(empty);
+        String path = COLLECTION + "/" + uid;
+        db.collection(COLLECTION).document(uid).set(empty)
+                .addOnFailureListener(e ->
+                        FirestoreErrorHandler.handleFirestoreError(e, FirestoreErrorHandler.OperationType.WRITE, path));
     }
 }

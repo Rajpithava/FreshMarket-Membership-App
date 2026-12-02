@@ -46,7 +46,7 @@ public class AppContainer {
 
     private final FirebaseFirestore firestore;
     private final FirebaseAuth firebaseAuth;
-    private final FirebaseFunctions firebaseFunctions;
+    private volatile FirebaseFunctions firebaseFunctions;
     private final FirebaseStorage firebaseStorage;
 
     private final UserRepository userRepository;
@@ -65,7 +65,7 @@ public class AppContainer {
     private final NotificationRepository notificationRepository;
     private final AdminAccountRepository adminAccountRepository;
     private final AuthRepository authRepository;
-    private final FunctionsRepository functionsRepository;
+    private volatile FunctionsRepository functionsRepository;
     private final FirestoreCatalogSeeder catalogSeeder;
 
     public AppContainer(@NonNull Context context) {
@@ -82,7 +82,6 @@ public class AppContainer {
         this.firestore.setFirestoreSettings(settings);
 
         this.firebaseAuth = FirebaseAuth.getInstance();
-        this.firebaseFunctions = FirebaseFunctions.getInstance("asia-south1");
         this.firebaseStorage = FirebaseStorage.getInstance();
 
         this.userRepository = new UserRepository(firestore, firebaseAuth);
@@ -101,7 +100,6 @@ public class AppContainer {
         this.notificationRepository = new NotificationRepository(firestore, firebaseAuth);
         this.adminAccountRepository = new AdminAccountRepository(firestore, firebaseAuth);
         this.authRepository = new AuthRepository(firebaseAuth, userRepository, adminAccountRepository, executorService);
-        this.functionsRepository = new FunctionsRepository(firebaseFunctions);
         this.catalogSeeder = new FirestoreCatalogSeeder(firestore, firebaseAuth);
     }
 
@@ -109,7 +107,12 @@ public class AppContainer {
     @NonNull public FreshMartPrefs getPrefs() { return prefs; }
     @NonNull public FirebaseFirestore getFirestore() { return firestore; }
     @NonNull public FirebaseAuth getFirebaseAuth() { return firebaseAuth; }
-    @NonNull public FirebaseFunctions getFirebaseFunctions() { return firebaseFunctions; }
+    @NonNull public synchronized FirebaseFunctions getFirebaseFunctions() {
+        if (firebaseFunctions == null) {
+            firebaseFunctions = FirebaseFunctions.getInstance("asia-south1");
+        }
+        return firebaseFunctions;
+    }
 
     @NonNull public UserRepository getUserRepository() { return userRepository; }
     @NonNull public CartRepository getCartRepository() { return cartRepository; }
@@ -127,6 +130,11 @@ public class AppContainer {
     @NonNull public NotificationRepository getNotificationRepository() { return notificationRepository; }
     @NonNull public AdminAccountRepository getAdminAccountRepository() { return adminAccountRepository; }
     @NonNull public AuthRepository getAuthRepository() { return authRepository; }
-    @NonNull public FunctionsRepository getFunctionsRepository() { return functionsRepository; }
+    @NonNull public synchronized FunctionsRepository getFunctionsRepository() {
+        if (functionsRepository == null) {
+            functionsRepository = new FunctionsRepository(getFirebaseFunctions());
+        }
+        return functionsRepository;
+    }
     @NonNull public FirestoreCatalogSeeder getCatalogSeeder() { return catalogSeeder; }
 }

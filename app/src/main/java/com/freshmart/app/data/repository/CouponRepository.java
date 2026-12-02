@@ -92,4 +92,19 @@ public class CouponRepository {
                     callback.onError(FirestoreErrorHandler.friendlyMessage(e, "Failed to save coupon."));
                 });
     }
+
+    public void deleteCouponForAdmin(@NonNull String code, @NonNull DataCallback<Void> callback) {
+        if (auth.getCurrentUser() == null) {
+            callback.onError("Host sign-in required.");
+            return;
+        }
+        String normalized = code.trim().toUpperCase(Locale.ROOT);
+        String path = COLLECTION + "/" + normalized;
+        db.collection(COLLECTION).document(normalized).delete()
+                .addOnSuccessListener(unused -> callback.onSuccess(null))
+                .addOnFailureListener(e -> {
+                    FirestoreErrorHandler.handleFirestoreError(e, FirestoreErrorHandler.OperationType.DELETE, path);
+                    callback.onError(FirestoreErrorHandler.friendlyMessage(e, "Failed to delete coupon."));
+                });
+    }
 }

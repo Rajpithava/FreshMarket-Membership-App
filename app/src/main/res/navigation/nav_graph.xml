@@ -66,6 +66,9 @@
         <action
             android:id="@+id/action_home_to_notifications"
             app:destination="@id/notificationsFragment" />
+        <action
+            android:id="@+id/action_home_to_admin"
+            app:destination="@id/adminDashboardFragment" />
     </fragment>
 
     <!-- 4. Product Catalog -->

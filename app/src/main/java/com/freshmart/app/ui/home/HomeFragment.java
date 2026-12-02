@@ -41,6 +41,7 @@ public class HomeFragment extends BaseFragment<FragmentHomeBinding> {
     private ReviewAdapter testimonialsAdapter;
     private List<Product> allProducts = new ArrayList<>();
     private List<String> wishlist = new ArrayList<>();
+    private List<String> lastSuggestionNames = new ArrayList<>();
 
     @NonNull
     @Override
@@ -61,25 +62,35 @@ public class HomeFragment extends BaseFragment<FragmentHomeBinding> {
 
         binding.btnNotifications.setOnClickListener(v ->
                 navController().navigate(R.id.action_home_to_notifications));
+        binding.btnHomeHostConsole.setOnClickListener(v ->
+                navController().navigate(R.id.action_home_to_admin));
         binding.tvSeeAllShop.setOnClickListener(v ->
                 navController().navigate(R.id.action_home_to_products));
         binding.tvMembershipPill.setOnClickListener(v ->
                 navController().navigate(R.id.action_home_to_membership));
         binding.btnSeedCatalogHome.setOnClickListener(v -> {
+            if (!appContainer().getAuthRepository().isSignedIn()) {
+                showSnackbar("Please sign in with your Google Host account first to load products into Firebase.");
+                navController().navigate(R.id.authFragment);
+                return;
+            }
             binding.btnSeedCatalogHome.setEnabled(false);
+            binding.btnSeedCatalogHome.setText("Loading products into Firebase…");
             binding.progressSeedCatalog.setVisibility(View.VISIBLE);
             viewModel.seedCatalogNow(new com.freshmart.app.data.repository.DataCallback<>() {
                 @Override
                 public void onSuccess(@Nullable String data) {
-                    if (binding == null) return;
+                    if (!isAdded() || binding == null) return;
                     binding.btnSeedCatalogHome.setEnabled(true);
+                    binding.btnSeedCatalogHome.setText(R.string.action_seed_catalog);
                     binding.progressSeedCatalog.setVisibility(View.GONE);
                 }
 
                 @Override
                 public void onError(@NonNull String message) {
-                    if (binding == null) return;
+                    if (!isAdded() || binding == null) return;
                     binding.btnSeedCatalogHome.setEnabled(true);
+                    binding.btnSeedCatalogHome.setText(R.string.action_seed_catalog);
                     binding.progressSeedCatalog.setVisibility(View.GONE);
                 }
             });
@@ -136,22 +147,37 @@ public class HomeFragment extends BaseFragment<FragmentHomeBinding> {
             navController().navigate(R.id.action_home_to_products, args);
         });
         binding.rvCategories.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
+        binding.rvCategories.setHasFixedSize(true);
+        binding.rvCategories.setItemAnimator(null);
         binding.rvCategories.setAdapter(categoryAdapter);
+
+        RecyclerView.RecycledViewPool sharedProductPool = new RecyclerView.RecycledViewPool();
+        sharedProductPool.setMaxRecycledViews(0, 18);
 
         featuredAdapter = new ProductAdapter(productActions, false);
         binding.rvFeatured.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
+        binding.rvFeatured.setRecycledViewPool(sharedProductPool);
+        binding.rvFeatured.setHasFixedSize(true);
+        binding.rvFeatured.setItemAnimator(null);
         binding.rvFeatured.setAdapter(featuredAdapter);
 
         bestSellersAdapter = new ProductAdapter(productActions, false);
         binding.rvBestSellers.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
+        binding.rvBestSellers.setRecycledViewPool(sharedProductPool);
+        binding.rvBestSellers.setHasFixedSize(true);
+        binding.rvBestSellers.setItemAnimator(null);
         binding.rvBestSellers.setAdapter(bestSellersAdapter);
 
         offersAdapter = new ProductAdapter(productActions, false);
         binding.rvOffers.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
+        binding.rvOffers.setRecycledViewPool(sharedProductPool);
+        binding.rvOffers.setHasFixedSize(true);
+        binding.rvOffers.setItemAnimator(null);
         binding.rvOffers.setAdapter(offersAdapter);
 
         testimonialsAdapter = new ReviewAdapter();
         binding.rvTestimonials.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.rvTestimonials.setItemAnimator(null);
         binding.rvTestimonials.setAdapter(testimonialsAdapter);
     }
 
@@ -182,12 +208,20 @@ public class HomeFragment extends BaseFragment<FragmentHomeBinding> {
     private void observeData() {
         String lang = appContainer().getPrefs().getLanguage();
 
+        viewModel.getIsAdmin().observe(getViewLifecycleOwner(), isHost ->
+                binding.btnHomeHostConsole.setVisibility(Boolean.TRUE.equals(isHost) ? View.VISIBLE : View.GONE));
+
         viewModel.getUserProfile().observe(getViewLifecycleOwner(), profile -> {
             if (profile != null && !profile.getFullName().isBlank()) {
                 String first = profile.getFullName().split("\\s+")[0];
                 binding.tvGreeting.setText("Namaste, " + first);
-                wishlist = profile.getWishlistIds();
-                refreshProductSections(lang);
+                List<String> nextWishlist = profile.getWishlistIds();
+                if (!nextWishlist.equals(wishlist)) {
+                    wishlist = new ArrayList<>(nextWishlist);
+                    if (!allProducts.isEmpty()) {
+                        refreshProductSections(lang);
+                    }
+                }
             }
         });
 
@@ -208,11 +242,14 @@ public class HomeFragment extends BaseFragment<FragmentHomeBinding> {
             binding.cardEmptyCatalog.setVisibility(allProducts.isEmpty() ? View.VISIBLE : View.GONE);
             refreshProductSections(lang);
 
-            List<String> suggestions = new ArrayList<>();
+            List<String> suggestions = new ArrayList<>(allProducts.size());
             for (Product p : allProducts) suggestions.add(p.getName());
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                    requireContext(), android.R.layout.simple_dropdown_item_1line, suggestions);
-            binding.etSearch.setAdapter(adapter);
+            if (!suggestions.equals(lastSuggestionNames)) {
+                lastSuggestionNames = suggestions;
+                ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                        requireContext(), android.R.layout.simple_dropdown_item_1line, suggestions);
+                binding.etSearch.setAdapter(adapter);
+            }
         });
 
         viewModel.getTestimonials().observe(getViewLifecycleOwner(), list -> {

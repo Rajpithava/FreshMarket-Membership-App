@@ -29,14 +29,17 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    // Admin access enforced via Firebase custom claim (admin == true), server-managed adminAccounts doc,
-    // or verified owner email bootstrap. Never trusts client flags.
+    // Admin access enforced via Firebase custom claim (admin == true), verified owner email
+    // (checked BEFORE exists() so batched writes use 0 document reads), or server-managed adminAccounts doc.
     function isAdmin() {
       return isSignedIn() && (
         ('admin' in request.auth.token && request.auth.token.admin == true) ||
-        exists(/databases/$(database)/documents/adminAccounts/$(request.auth.uid)) ||
-        ('email' in request.auth.token && request.auth.token.email == 'pihavaraj@gmail.com' &&
-         'email_verified' in request.auth.token && request.auth.token.email_verified == true)
+        ('email' in request.auth.token &&
+         request.auth.token.email is string &&
+         request.auth.token.email.lower() == 'pihavaraj@gmail.com' &&
+         'email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/adminAccounts/$(request.auth.uid))
       );
     }
 
@@ -502,13 +505,13 @@ service cloud.firestore {
       allow update: if isSignedIn() &&
                        isValidId(reviewId) &&
                        isValidReview(incoming()) &&
-                       incoming().userId == existing().userId &&
-                       incoming().productId == existing().productId &&
-                       incoming().createdAt == existing().createdAt &&
                        (
                          isAdmin() ||
                          (
                            existing().userId == request.auth.uid &&
+                           incoming().userId == existing().userId &&
+                           incoming().productId == existing().productId &&
+                           incoming().createdAt == existing().createdAt &&
                            incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment', 'updatedAt'])
                          )
                        );

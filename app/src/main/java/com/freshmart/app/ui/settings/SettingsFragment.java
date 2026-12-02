@@ -99,7 +99,11 @@ public class SettingsFragment extends BaseFragment<FragmentSettingsBinding> {
             viewModel.stopUserSession();
             appContainer().getAuthRepository().signOut(requireContext(), () -> {
                 if (isAdded()) {
-                    navController().navigate(R.id.action_settings_to_auth);
+                    requireActivity().runOnUiThread(() -> {
+                        if (isAdded()) {
+                            navController().navigate(R.id.action_settings_to_auth);
+                        }
+                    });
                 }
             });
         });

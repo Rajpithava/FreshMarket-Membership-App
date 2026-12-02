@@ -230,18 +230,34 @@ public class AuthRepository {
             return;
         }
         user.getIdToken(true)
-                .addOnSuccessListener(result -> {
-                    Object adminClaim = result.getClaims().get("admin");
-                    boolean hasClaim = Boolean.TRUE.equals(adminClaim);
-                    boolean isVerifiedOwner = "pihavaraj@gmail.com".equalsIgnoreCase(user.getEmail())
-                            && user.isEmailVerified();
-                    if (hasClaim || isVerifiedOwner) {
-                        callback.onSuccess(true);
-                        return;
-                    }
-                    adminAccountRepository.isRegisteredAdmin(user.getUid(), callback);
-                })
-                .addOnFailureListener(err -> callback.onSuccess(false));
+                .addOnSuccessListener(result -> evaluateAdminToken(user, result.getClaims(), callback))
+                .addOnFailureListener(err -> user.getIdToken(false)
+                        .addOnSuccessListener(cached -> evaluateAdminToken(user, cached.getClaims(), callback))
+                        .addOnFailureListener(inner -> {
+                            boolean isVerifiedOwner = "pihavaraj@gmail.com".equalsIgnoreCase(user.getEmail())
+                                    && user.isEmailVerified();
+                            if (isVerifiedOwner) {
+                                callback.onSuccess(true);
+                            } else {
+                                adminAccountRepository.isRegisteredAdmin(user.getUid(), callback);
+                            }
+                        }));
+    }
+
+    private void evaluateAdminToken(
+            @NonNull FirebaseUser user,
+            @NonNull java.util.Map<String, Object> claims,
+            @NonNull DataCallback<Boolean> callback
+    ) {
+        Object adminClaim = claims.get("admin");
+        boolean hasClaim = Boolean.TRUE.equals(adminClaim);
+        boolean isVerifiedOwner = "pihavaraj@gmail.com".equalsIgnoreCase(user.getEmail())
+                && user.isEmailVerified();
+        if (hasClaim || isVerifiedOwner) {
+            callback.onSuccess(true);
+            return;
+        }
+        adminAccountRepository.isRegisteredAdmin(user.getUid(), callback);
     }
 
     /**

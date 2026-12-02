@@ -48,4 +48,35 @@ public class MembershipPlanRepository {
                     callback.onSuccess(list);
                 });
     }
+
+    public void savePlanForAdmin(@NonNull MembershipPlan plan, @NonNull DataCallback<Void> callback) {
+        if (auth.getCurrentUser() == null) {
+            callback.onError("Host sign-in required.");
+            return;
+        }
+        String code = plan.getCode().trim().toUpperCase(java.util.Locale.ROOT);
+        String path = COLLECTION + "/" + code;
+
+        java.util.Map<String, Object> payload = new java.util.HashMap<>();
+        payload.put("code", code);
+        payload.put("name", plan.getName().trim());
+        payload.put("monthlyPrice", Math.max(0.0, plan.getMonthlyPrice()));
+        payload.put("discountPercent", Math.max(0.0, Math.min(100.0, plan.getDiscountPercent())));
+        payload.put("cashbackPercent", Math.max(0.0, Math.min(100.0, plan.getCashbackPercent())));
+        payload.put("freeDelivery", plan.isFreeDelivery());
+        payload.put("includedFamilyMembers", Math.max(1, plan.getIncludedFamilyMembers()));
+        payload.put("extraMemberMonthlyFee", Math.max(0.0, plan.getExtraMemberMonthlyFee()));
+        payload.put("tagline", plan.getTagline().trim());
+        payload.put("perks", plan.getPerks());
+        payload.put("displayOrder", plan.getDisplayOrder());
+        payload.put("active", plan.isActive());
+        payload.put("updatedAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
+
+        db.collection(COLLECTION).document(code).set(payload)
+                .addOnSuccessListener(unused -> callback.onSuccess(null))
+                .addOnFailureListener(e -> {
+                    FirestoreErrorHandler.handleFirestoreError(e, FirestoreErrorHandler.OperationType.WRITE, path);
+                    callback.onError(FirestoreErrorHandler.friendlyMessage(e, "Failed to update membership plan."));
+                });
+    }
 }

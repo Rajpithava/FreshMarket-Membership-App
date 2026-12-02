@@ -80,6 +80,7 @@ public class MainViewModel extends BaseViewModel {
     private boolean restoringFromFirestore = false;
     private boolean productsLoadedOnce = false;
     private boolean autoSeedAttempted = false;
+    private volatile boolean adminVerified = false;
 
     private final MutableLiveData<UserProfile> userProfile = new MutableLiveData<>();
     private final MutableLiveData<Subscription> subscription = new MutableLiveData<>();
@@ -117,6 +118,7 @@ public class MainViewModel extends BaseViewModel {
         activeUid = uid;
         productsLoadedOnce = false;
         autoSeedAttempted = false;
+        adminVerified = false;
 
         trackIfNonNull(container.getUserRepository().observeCurrentUser(new DataCallback<>() {
             @Override public void onSuccess(@Nullable UserProfile data) { userProfile.postValue(data); }
@@ -212,18 +214,22 @@ public class MainViewModel extends BaseViewModel {
         container.getAuthRepository().checkAdminAccess(new DataCallback<>() {
             @Override public void onSuccess(@Nullable Boolean data) {
                 boolean admin = Boolean.TRUE.equals(data);
+                adminVerified = admin;
                 isAdmin.postValue(admin);
                 if (admin) {
                     maybeAutoSeedCatalog();
                 }
             }
-            @Override public void onError(@NonNull String message) { isAdmin.postValue(false); }
+            @Override public void onError(@NonNull String message) {
+                adminVerified = false;
+                isAdmin.postValue(false);
+            }
         });
     }
 
     private void maybeAutoSeedCatalog() {
         if (autoSeedAttempted || !productsLoadedOnce) return;
-        if (!Boolean.TRUE.equals(isAdmin.getValue())) return;
+        if (!adminVerified) return;
         List<Product> current = products.getValue();
         if (current != null && !current.isEmpty()) return;
         autoSeedAttempted = true;
@@ -238,6 +244,12 @@ public class MainViewModel extends BaseViewModel {
     }
 
     public void seedCatalogNow(@NonNull DataCallback<String> callback) {
+        if (!container.getAuthRepository().isSignedIn()) {
+            String msg = "Please sign in with your Google Host account first before loading products into Firebase.";
+            toastMessage.postValue(msg);
+            callback.onError(msg);
+            return;
+        }
         loading.postValue(true);
         container.getCatalogSeeder().seedAllCatalogData(new DataCallback<>() {
             @Override public void onSuccess(@Nullable String data) {
@@ -308,6 +320,7 @@ public class MainViewModel extends BaseViewModel {
         activeUid = null;
         productsLoadedOnce = false;
         autoSeedAttempted = false;
+        adminVerified = false;
         userProfile.setValue(null);
         subscription.setValue(null);
         loyalty.setValue(null);

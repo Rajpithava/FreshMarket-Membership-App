@@ -82,7 +82,10 @@ public class LoyaltyRepository {
             payload.put("referralCount", referrals);
             payload.put("birthdayRewardYear", bdayYear);
             payload.put("updatedAt", FieldValue.serverTimestamp());
-            ref.set(payload);
-        });
+            String path = COLLECTION + "/" + uid;
+            ref.set(payload).addOnFailureListener(e ->
+                    FirestoreErrorHandler.handleFirestoreError(e, FirestoreErrorHandler.OperationType.WRITE, path));
+        }).addOnFailureListener(e ->
+                FirestoreErrorHandler.handleFirestoreError(e, FirestoreErrorHandler.OperationType.GET, COLLECTION + "/" + uid));
     }
 }

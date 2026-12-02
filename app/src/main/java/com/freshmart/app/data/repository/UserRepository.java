@@ -300,4 +300,21 @@ public class UserRepository {
                     callback.onError(FirestoreErrorHandler.friendlyMessage(e, "Failed to fetch member profile."));
                 });
     }
+
+    public void updateUserTierForHost(@NonNull String targetUid, @NonNull String membershipTier, @NonNull DataCallback<Void> callback) {
+        if (auth.getCurrentUser() == null) {
+            callback.onError("Host sign-in required.");
+            return;
+        }
+        String path = COLLECTION + "/" + targetUid;
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("membershipTier", membershipTier.trim().toUpperCase(Locale.ROOT));
+        updates.put("updatedAt", FieldValue.serverTimestamp());
+        db.collection(COLLECTION).document(targetUid).update(updates)
+                .addOnSuccessListener(unused -> callback.onSuccess(null))
+                .addOnFailureListener(e -> {
+                    FirestoreErrorHandler.handleFirestoreError(e, FirestoreErrorHandler.OperationType.UPDATE, path);
+                    callback.onError(FirestoreErrorHandler.friendlyMessage(e, "Failed to update user tier."));
+                });
+    }
 }

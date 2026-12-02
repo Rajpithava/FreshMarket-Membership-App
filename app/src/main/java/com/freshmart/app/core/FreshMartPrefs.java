@@ -15,6 +15,7 @@ public final class FreshMartPrefs {
     private static final String KEY_ONBOARDING_DONE = "onboarding_done";
     private static final String KEY_DARK_MODE = "dark_mode";
     private static final String KEY_LANGUAGE = "language";
+    private static final String KEY_MYSQL_API_URL = "mysql_api_url";
 
     private final SharedPreferences prefs;
 
@@ -50,14 +51,24 @@ public final class FreshMartPrefs {
         applyLanguage(safe);
     }
 
+    @NonNull
+    public String getMySqlApiUrl() {
+        return prefs.getString(KEY_MYSQL_API_URL, "");
+    }
+
+    public void setMySqlApiUrl(@NonNull String url) {
+        prefs.edit().putString(KEY_MYSQL_API_URL, url.trim()).apply();
+    }
+
     public void applySavedSettings() {
         applyTheme(isDarkMode());
     }
 
     public static void applyTheme(boolean darkMode) {
-        AppCompatDelegate.setDefaultNightMode(
-                darkMode ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO
-        );
+        int targetMode = darkMode ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO;
+        if (AppCompatDelegate.getDefaultNightMode() != targetMode) {
+            AppCompatDelegate.setDefaultNightMode(targetMode);
+        }
     }
 
     public static void applyLanguage(@NonNull String langCode) {

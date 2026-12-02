@@ -157,15 +157,27 @@ public class OrderRepository {
     }
 
     public void updateOrderStatusForAdmin(@NonNull String orderId, @NonNull String newStatus, @NonNull DataCallback<Void> callback) {
+        updateOrderForAdmin(orderId, newStatus, null, callback);
+    }
+
+    public void updateOrderForAdmin(
+            @NonNull String orderId,
+            @NonNull String newStatus,
+            @Nullable String newPaymentStatus,
+            @NonNull DataCallback<Void> callback
+    ) {
         String path = COLLECTION + "/" + orderId;
         Map<String, Object> updates = new HashMap<>();
         updates.put("status", newStatus);
+        if (newPaymentStatus != null && !newPaymentStatus.isBlank()) {
+            updates.put("paymentStatus", newPaymentStatus);
+        }
         updates.put("updatedAt", FieldValue.serverTimestamp());
         db.collection(COLLECTION).document(orderId).update(updates)
                 .addOnSuccessListener(unused -> callback.onSuccess(null))
                 .addOnFailureListener(e -> {
                     FirestoreErrorHandler.handleFirestoreError(e, FirestoreErrorHandler.OperationType.UPDATE, path);
-                    callback.onError(FirestoreErrorHandler.friendlyMessage(e, "Failed to update order status."));
+                    callback.onError(FirestoreErrorHandler.friendlyMessage(e, "Failed to update order."));
                 });
     }
 }

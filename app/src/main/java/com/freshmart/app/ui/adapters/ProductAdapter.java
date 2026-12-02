@@ -102,9 +102,11 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.VH> {
         if (!p.getImageUrl().isBlank()) {
             Glide.with(b.ivProduct)
                     .load(p.getImageUrl())
+                    .override(320, 224)
                     .placeholder(R.drawable.ic_shop)
                     .error(R.drawable.ic_shop)
                     .centerCrop()
+                    .dontAnimate()
                     .into(b.ivProduct);
         } else {
             b.ivProduct.setImageResource(R.drawable.ic_shop);

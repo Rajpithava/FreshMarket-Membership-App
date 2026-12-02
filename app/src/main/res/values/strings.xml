@@ -111,8 +111,11 @@
     <string name="label_language">Language</string>
     <string name="label_dark_theme">Dark Theme</string>
     <string name="action_logout">Sign Out</string>
-    <string name="admin_title">Admin Control Center</string>
-    <string name="action_open_admin">Admin Console</string>
+    <string name="admin_title">Host Control Center</string>
+    <string name="host_only_subtitle">HOST ONLY • FULL STORE MANAGEMENT</string>
+    <string name="host_restricted_title">Host Access Only</string>
+    <string name="host_restricted_desc">This Host Control Center is restricted exclusively to verified store host accounts. Customer accounts cannot view or modify store inventory, orders, plans, or member data.</string>
+    <string name="action_open_admin">Host Control Center (Host Only)</string>
     <string name="action_open_database">View Firebase Database</string>
     <string name="database_viewer_title">Firebase Database Viewer</string>
     <string name="action_scan_qr">Verify Member QR</string>

@@ -6,18 +6,23 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.freshmart.app.core.BaseViewModel;
+import com.freshmart.app.data.model.Category;
+import com.freshmart.app.data.model.Coupon;
+import com.freshmart.app.data.model.MembershipPlan;
 import com.freshmart.app.data.model.Order;
 import com.freshmart.app.data.model.PaymentRecord;
 import com.freshmart.app.data.model.Subscription;
 import com.freshmart.app.data.model.UserProfile;
 import com.freshmart.app.data.repository.DataCallback;
 import com.freshmart.app.di.AppContainer;
+import com.freshmart.app.domain.MembershipPricingCalculator;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ViewModel for the role-gated Admin Control Center (stats, orders, customers, payments, QR verification).
+ * ViewModel for the strictly Host-only Control Center (overview analytics, full product & category
+ * management, orders & payment statuses, membership plans, coupons, customer tiers, and QR verification).
  */
 public class AdminViewModel extends BaseViewModel {
     private final AppContainer container;
@@ -72,10 +77,94 @@ public class AdminViewModel extends BaseViewModel {
     }
 
     public void updateOrderStatus(@NonNull String orderId, @NonNull String newStatus) {
-        container.getOrderRepository().updateOrderStatusForAdmin(orderId, newStatus, new DataCallback<>() {
+        updateOrder(orderId, newStatus, null);
+    }
+
+    public void updateOrder(@NonNull String orderId, @NonNull String newStatus, @Nullable String newPaymentStatus) {
+        container.getOrderRepository().updateOrderForAdmin(orderId, newStatus, newPaymentStatus, new DataCallback<>() {
             @Override public void onSuccess(@Nullable Void data) {
-                toastMessage.postValue("Order updated to " + newStatus);
+                String msg = "Order updated to " + newStatus
+                        + (newPaymentStatus != null ? " (" + newPaymentStatus + ")" : "");
+                toastMessage.postValue(msg);
                 loadAdminData();
+            }
+            @Override public void onError(@NonNull String message) {
+                toastMessage.postValue(message);
+            }
+        });
+    }
+
+    public void saveCategory(@Nullable String existingId, @NonNull Category category) {
+        container.getCategoryRepository().saveCategoryForAdmin(existingId, category, new DataCallback<>() {
+            @Override public void onSuccess(@Nullable Void data) {
+                toastMessage.postValue(existingId == null ? "Category added to Firebase." : "Category updated.");
+            }
+            @Override public void onError(@NonNull String message) {
+                toastMessage.postValue(message);
+            }
+        });
+    }
+
+    public void deleteCategory(@NonNull String categoryId) {
+        container.getCategoryRepository().deleteCategoryForAdmin(categoryId, new DataCallback<>() {
+            @Override public void onSuccess(@Nullable Void data) {
+                toastMessage.postValue("Category deleted.");
+            }
+            @Override public void onError(@NonNull String message) {
+                toastMessage.postValue(message);
+            }
+        });
+    }
+
+    public void savePlan(@NonNull MembershipPlan plan) {
+        container.getMembershipPlanRepository().savePlanForAdmin(plan, new DataCallback<>() {
+            @Override public void onSuccess(@Nullable Void data) {
+                toastMessage.postValue(plan.getName() + " plan updated in Firebase.");
+            }
+            @Override public void onError(@NonNull String message) {
+                toastMessage.postValue(message);
+            }
+        });
+    }
+
+    public void saveCoupon(@NonNull Coupon coupon) {
+        container.getCouponRepository().saveCouponForAdmin(coupon, new DataCallback<>() {
+            @Override public void onSuccess(@Nullable Void data) {
+                toastMessage.postValue("Coupon " + coupon.getCode() + " saved.");
+            }
+            @Override public void onError(@NonNull String message) {
+                toastMessage.postValue(message);
+            }
+        });
+    }
+
+    public void deleteCoupon(@NonNull String code) {
+        container.getCouponRepository().deleteCouponForAdmin(code, new DataCallback<>() {
+            @Override public void onSuccess(@Nullable Void data) {
+                toastMessage.postValue("Coupon " + code + " deleted.");
+            }
+            @Override public void onError(@NonNull String message) {
+                toastMessage.postValue(message);
+            }
+        });
+    }
+
+    public void assignCustomerTier(@NonNull String targetUid, @NonNull String planCode) {
+        MembershipPricingCalculator.Breakdown breakdown = MembershipPricingCalculator.calculate(
+                planCode, 1, 0, false, false, false
+        );
+        container.getSubscriptionRepository().saveSubscriptionForUserByHost(targetUid, breakdown, new DataCallback<>() {
+            @Override public void onSuccess(@Nullable String membershipId) {
+                container.getUserRepository().updateUserTierForHost(targetUid, breakdown.planCode, new DataCallback<>() {
+                    @Override public void onSuccess(@Nullable Void data) {
+                        toastMessage.postValue("Member updated to " + breakdown.planName + " (" + membershipId + ").");
+                        loadAdminData();
+                    }
+                    @Override public void onError(@NonNull String message) {
+                        toastMessage.postValue("Subscription updated; profile sync note: " + message);
+                        loadAdminData();
+                    }
+                });
             }
             @Override public void onError(@NonNull String message) {
                 toastMessage.postValue(message);
@@ -128,7 +217,7 @@ public class AdminViewModel extends BaseViewModel {
                                     "VERIFIED " + sub.getPlanName().toUpperCase() + " MEMBER",
                                     "Name: " + memberName
                                             + "\nID: " + sub.getMembershipId()
-                                            + "\nDiscount: " + (int) sub.getDiscountPercent() + "% | Cashback: " + (int) sub.getCashbackPercent() + "%"
+                                            + "\nDiscount: " + (int) sub.getDiscountPercent() + "% | Cashback: " + sub.getCashbackPercent() + "%"
                                             + "\nFamily Slots: " + sub.getTotalAllowedFamilySlots()
                                             + "\nValid Until: " + expiryText
                             ));

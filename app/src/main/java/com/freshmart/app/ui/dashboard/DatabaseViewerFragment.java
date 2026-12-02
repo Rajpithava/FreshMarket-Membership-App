@@ -3,7 +3,9 @@ package com.freshmart.app.ui.dashboard;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +19,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.freshmart.app.R;
 import com.freshmart.app.core.BaseFragment;
+import com.freshmart.app.data.mysql.MySqlApiClient;
+import com.freshmart.app.data.mysql.MySqlSqlExporter;
+import com.freshmart.app.data.repository.DataCallback;
 import com.freshmart.app.databinding.FragmentDatabaseViewerBinding;
 import com.freshmart.app.di.FreshMartViewModelFactory;
 import com.freshmart.app.ui.MainViewModel;
@@ -27,6 +32,7 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Source;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -37,9 +43,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Live in-app Firebase Cloud Firestore Database Explorer.
- * Displays the connected Firebase project ID, named database ID, copyable Firebase Console URL,
- * and live documents across all FreshMart collections (respecting zero-trust Firestore rules).
+ * Live in-app Firebase Console Connectivity Monitor & Cloud Firestore Explorer.
+ * Verifies real server connectivity (Source.SERVER round-trip latency), displays the bound
+ * Firebase Project ID and named Firestore Database ID, opens the exact Firebase Console URL,
+ * and inspects live collections respecting zero-trust Firestore rules.
  */
 public class DatabaseViewerFragment extends BaseFragment<FragmentDatabaseViewerBinding> {
 
@@ -60,6 +67,7 @@ public class DatabaseViewerFragment extends BaseFragment<FragmentDatabaseViewerB
     private MainViewModel viewModel;
     private String selectedCollection = "products";
     private boolean isAdmin = false;
+    private String lastPingSummary = "Testing server connection…";
     private final SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.US);
 
     @NonNull
@@ -75,31 +83,151 @@ public class DatabaseViewerFragment extends BaseFragment<FragmentDatabaseViewerB
                 .get(MainViewModel.class);
 
         binding.btnDbBack.setOnClickListener(v -> navController().navigateUp());
-        binding.btnDbRefresh.setOnClickListener(v -> loadCollection(selectedCollection));
+        binding.btnDbRefresh.setOnClickListener(v -> loadCollection(selectedCollection, true));
 
         String projectId = resolveProjectId();
         String databaseId = getString(R.string.firestore_database_id);
         String consoleUrl = "https://console.firebase.google.com/project/" + projectId
                 + "/firestore/databases/" + databaseId + "/data";
 
-        binding.btnCopyConsoleUrl.setOnClickListener(v -> {
-            ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
-            if (cm != null) {
-                cm.setPrimaryClip(ClipData.newPlainText("Firebase Console URL", consoleUrl));
-                showSnackbar("Copied Firebase Console URL to clipboard!");
+        binding.btnTestConnection.setOnClickListener(v -> runLiveConnectivityPing(projectId, databaseId));
+
+        binding.btnOpenConsole.setOnClickListener(v -> {
+            try {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(consoleUrl));
+                startActivity(browserIntent);
+            } catch (Exception e) {
+                copyConsoleUrl(consoleUrl);
+                showSnackbar("No browser available — copied Firebase Console link instead.");
             }
         });
+
+        binding.btnCopyConsoleUrl.setOnClickListener(v -> copyConsoleUrl(consoleUrl));
+
+        // MySQL 8.0 Live Export & REST API Connector
+        String savedMySqlUrl = appContainer().getPrefs().getMySqlApiUrl();
+        if (!savedMySqlUrl.isBlank()) {
+            binding.etMySqlApiUrl.setText(savedMySqlUrl);
+        }
+        binding.btnExportMySqlDump.setOnClickListener(v -> exportLiveDatabaseToMySql());
+        binding.btnTestMySqlApi.setOnClickListener(v -> testMySqlApiConnection());
 
         setupCollectionChips();
 
         viewModel.getIsAdmin().observe(getViewLifecycleOwner(), admin -> {
             isAdmin = Boolean.TRUE.equals(admin);
             updateHeaderInfo(projectId, databaseId);
-            loadCollection(selectedCollection);
+            loadCollection(selectedCollection, false);
         });
 
         updateHeaderInfo(projectId, databaseId);
-        loadCollection(selectedCollection);
+        runLiveConnectivityPing(projectId, databaseId);
+        loadCollection(selectedCollection, true);
+    }
+
+    private void exportLiveDatabaseToMySql() {
+        if (binding == null) return;
+        binding.btnExportMySqlDump.setEnabled(false);
+        binding.tvMySqlStatus.setText("Generating MySQL 8.0 dump (freshmart_mysql_dump.sql) from live records…");
+        binding.tvMySqlStatus.setTextColor(requireContext().getColor(R.color.fm_primary));
+
+        MySqlSqlExporter.exportLiveDatabaseToSql(
+                requireContext().getApplicationContext(),
+                appContainer().getFirestore(),
+                appContainer().getFirebaseAuth(),
+                appContainer().getExecutorService(),
+                isAdmin,
+                new DataCallback<>() {
+                    @Override
+                    public void onSuccess(MySqlSqlExporter.ExportResult result) {
+                        if (!isAdded()) return;
+                        requireActivity().runOnUiThread(() -> {
+                            if (binding == null) return;
+                            binding.btnExportMySqlDump.setEnabled(true);
+                            binding.tvMySqlStatus.setText("Exported " + result.totalRows
+                                    + " MySQL record(s) to " + result.fileName
+                                    + ". Ready to import in phpMyAdmin or MySQL Workbench.");
+                            binding.tvMySqlStatus.setTextColor(requireContext().getColor(R.color.fm_primary));
+                            shareMySqlDump(result);
+                        });
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        if (!isAdded()) return;
+                        requireActivity().runOnUiThread(() -> {
+                            if (binding == null) return;
+                            binding.btnExportMySqlDump.setEnabled(true);
+                            binding.tvMySqlStatus.setText("MySQL export failed: " + error);
+                            binding.tvMySqlStatus.setTextColor(requireContext().getColor(R.color.fm_error));
+                            showSnackbar(error);
+                        });
+                    }
+                }
+        );
+    }
+
+    private void shareMySqlDump(@NonNull MySqlSqlExporter.ExportResult result) {
+        try {
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType("text/plain");
+            share.putExtra(Intent.EXTRA_STREAM, result.fileUri);
+            share.putExtra(Intent.EXTRA_SUBJECT, "FreshMart MySQL 8.0 Dump (" + result.fileName + ")");
+            share.putExtra(Intent.EXTRA_TEXT, "Import this SQL file into MySQL 8.0 / phpMyAdmin / MySQL Workbench.");
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "Share " + result.fileName));
+        } catch (Exception e) {
+            showSnackbar("Saved " + result.fileName + " (" + result.totalRows + " rows) in app cache.");
+        }
+    }
+
+    private void testMySqlApiConnection() {
+        if (binding == null) return;
+        String url = binding.etMySqlApiUrl.getText() != null
+                ? binding.etMySqlApiUrl.getText().toString().trim()
+                : "";
+        appContainer().getPrefs().setMySqlApiUrl(url);
+        binding.btnTestMySqlApi.setEnabled(false);
+        binding.tvMySqlStatus.setText("Testing MySQL REST API /api/health …");
+        binding.tvMySqlStatus.setTextColor(requireContext().getColor(R.color.fm_on_surface_variant));
+
+        MySqlApiClient.testHealth(
+                url,
+                appContainer().getFirebaseAuth(),
+                appContainer().getExecutorService(),
+                new DataCallback<>() {
+                    @Override
+                    public void onSuccess(String summary) {
+                        if (!isAdded()) return;
+                        requireActivity().runOnUiThread(() -> {
+                            if (binding == null) return;
+                            binding.btnTestMySqlApi.setEnabled(true);
+                            binding.tvMySqlStatus.setText(summary);
+                            binding.tvMySqlStatus.setTextColor(requireContext().getColor(R.color.fm_primary));
+                            showSnackbar("MySQL API connected!");
+                        });
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        if (!isAdded()) return;
+                        requireActivity().runOnUiThread(() -> {
+                            if (binding == null) return;
+                            binding.btnTestMySqlApi.setEnabled(true);
+                            binding.tvMySqlStatus.setText(error);
+                            binding.tvMySqlStatus.setTextColor(requireContext().getColor(R.color.fm_error));
+                        });
+                    }
+                }
+        );
+    }
+
+    private void copyConsoleUrl(@NonNull String consoleUrl) {
+        ClipboardManager cm = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText("Firebase Console URL", consoleUrl));
+            showSnackbar("Copied Firebase Console Database URL to clipboard!");
+        }
     }
 
     private String resolveProjectId() {
@@ -111,11 +239,50 @@ public class DatabaseViewerFragment extends BaseFragment<FragmentDatabaseViewerB
         return "lateral-name-410516";
     }
 
+    private void runLiveConnectivityPing(@NonNull String projectId, @NonNull String databaseId) {
+        if (binding == null) return;
+        FirebaseUser user = appContainer().getFirebaseAuth().getCurrentUser();
+        if (user == null) {
+            binding.tvDbHealthBadge.setText("SIGNED OUT");
+            binding.tvDbHealthBadge.setBackgroundColor(requireContext().getColor(R.color.fm_error));
+            lastPingSummary = "Sign in with Google to connect to Cloud Firestore.";
+            updateHeaderInfo(projectId, databaseId);
+            return;
+        }
+
+        binding.tvDbHealthBadge.setText("PINGING…");
+        binding.tvDbHealthBadge.setBackgroundColor(requireContext().getColor(R.color.fm_gold));
+        long startMs = System.currentTimeMillis();
+
+        appContainer().getFirestore()
+                .collection("users")
+                .document(user.getUid())
+                .get(Source.SERVER)
+                .addOnSuccessListener(doc -> {
+                    if (!isAdded() || binding == null) return;
+                    long latencyMs = System.currentTimeMillis() - startMs;
+                    binding.tvDbHealthBadge.setText("LIVE • " + latencyMs + " ms");
+                    binding.tvDbHealthBadge.setBackgroundColor(requireContext().getColor(R.color.fm_primary));
+                    lastPingSummary = "Connected to Firebase Server (" + latencyMs + " ms) • Profile synced: "
+                            + (doc.exists() ? "Yes" : "Initializing");
+                    updateHeaderInfo(projectId, databaseId);
+                })
+                .addOnFailureListener(e -> {
+                    if (!isAdded() || binding == null) return;
+                    binding.tvDbHealthBadge.setText("OFFLINE / ERR");
+                    binding.tvDbHealthBadge.setBackgroundColor(requireContext().getColor(R.color.fm_error));
+                    String reason = e.getLocalizedMessage() != null ? e.getLocalizedMessage() : "Unable to reach Firebase Server";
+                    lastPingSummary = "Server check failed: " + reason;
+                    updateHeaderInfo(projectId, databaseId);
+                });
+    }
+
     private void updateHeaderInfo(@NonNull String projectId, @NonNull String databaseId) {
+        if (binding == null) return;
         FirebaseUser user = appContainer().getFirebaseAuth().getCurrentUser();
         String email = user != null && user.getEmail() != null ? user.getEmail() : "Signed out";
         String uid = user != null ? user.getUid() : "-";
-        String role = isAdmin ? "Admin (All Documents)" : "Member (Your Data + Store Catalog)";
+        String role = isAdmin ? "Host / Admin (Full Store Access)" : "Member (Your Data + Store Catalog)";
 
         binding.tvDbConnectionInfo.setText(
                 "Project ID: " + projectId
@@ -123,6 +290,7 @@ public class DatabaseViewerFragment extends BaseFragment<FragmentDatabaseViewerB
                         + "\nSigned In: " + email
                         + "\nUser UID: " + uid
                         + "\nAccess Scope: " + role
+                        + "\nServer Status: " + lastPingSummary
         );
     }
 
@@ -137,16 +305,16 @@ public class DatabaseViewerFragment extends BaseFragment<FragmentDatabaseViewerB
             chip.setChecked(i == 0);
             chip.setOnClickListener(v -> {
                 selectedCollection = col;
-                loadCollection(col);
+                loadCollection(col, true);
             });
             binding.chipGroupCollections.addView(chip);
         }
     }
 
-    private void loadCollection(@NonNull String collectionName) {
+    private void loadCollection(@NonNull String collectionName, boolean preferServer) {
         if (binding == null) return;
         binding.progressDbViewer.setVisibility(View.VISIBLE);
-        binding.tvCollectionSummary.setText("Loading /" + collectionName + " …");
+        binding.tvCollectionSummary.setText("Syncing /" + collectionName + " …");
         binding.layoutDbDocuments.removeAllViews();
 
         FirebaseUser user = appContainer().getFirebaseAuth().getCurrentUser();
@@ -157,37 +325,59 @@ public class DatabaseViewerFragment extends BaseFragment<FragmentDatabaseViewerB
         }
         String uid = user.getUid();
         FirebaseFirestore db = appContainer().getFirestore();
+        Source source = preferServer ? Source.SERVER : Source.DEFAULT;
 
         if (!isAdmin && OWNER_DOC_COLLECTIONS.contains(collectionName)) {
-            db.collection(collectionName).document(uid).get()
+            db.collection(collectionName).document(uid).get(source)
                     .addOnSuccessListener(doc -> {
                         List<DocumentSnapshot> list = new ArrayList<>();
                         if (doc.exists()) list.add(doc);
-                        renderDocuments(collectionName, list);
+                        renderDocuments(collectionName, list, doc.getMetadata().isFromCache());
                     })
-                    .addOnFailureListener(e -> renderError(collectionName, e.getLocalizedMessage()));
+                    .addOnFailureListener(e -> {
+                        if (preferServer) {
+                            loadCollection(collectionName, false);
+                        } else {
+                            renderError(collectionName, e.getLocalizedMessage());
+                        }
+                    });
         } else if (!isAdmin && OWNER_QUERY_COLLECTIONS.contains(collectionName)) {
-            db.collection(collectionName).whereEqualTo("userId", uid).limit(50).get()
-                    .addOnSuccessListener(snaps -> renderDocuments(collectionName, snaps.getDocuments()))
-                    .addOnFailureListener(e -> renderError(collectionName, e.getLocalizedMessage()));
+            db.collection(collectionName).whereEqualTo("userId", uid).limit(50).get(source)
+                    .addOnSuccessListener(snaps -> renderDocuments(
+                            collectionName, snaps.getDocuments(), snaps.getMetadata().isFromCache()))
+                    .addOnFailureListener(e -> {
+                        if (preferServer) {
+                            loadCollection(collectionName, false);
+                        } else {
+                            renderError(collectionName, e.getLocalizedMessage());
+                        }
+                    });
         } else {
-            db.collection(collectionName).limit(50).get()
-                    .addOnSuccessListener(snaps -> renderDocuments(collectionName, snaps.getDocuments()))
-                    .addOnFailureListener(e -> renderError(collectionName, e.getLocalizedMessage()));
+            db.collection(collectionName).limit(50).get(source)
+                    .addOnSuccessListener(snaps -> renderDocuments(
+                            collectionName, snaps.getDocuments(), snaps.getMetadata().isFromCache()))
+                    .addOnFailureListener(e -> {
+                        if (preferServer) {
+                            loadCollection(collectionName, false);
+                        } else {
+                            renderError(collectionName, e.getLocalizedMessage());
+                        }
+                    });
         }
     }
 
-    private void renderDocuments(@NonNull String collectionName, @NonNull List<DocumentSnapshot> docs) {
+    private void renderDocuments(@NonNull String collectionName, @NonNull List<DocumentSnapshot> docs, boolean fromCache) {
         if (!isAdded() || binding == null) return;
         binding.progressDbViewer.setVisibility(View.GONE);
-        binding.tvCollectionSummary.setText("/" + collectionName + " — " + docs.size() + " document(s)");
+        String sourceTag = fromCache ? "Offline Cache" : "Live Server";
+        binding.tvCollectionSummary.setText("/" + collectionName + " — " + docs.size() + " doc(s) • " + sourceTag);
         binding.layoutDbDocuments.removeAllViews();
 
         if (docs.isEmpty()) {
             TextView empty = new TextView(requireContext());
             empty.setPadding(8, 16, 8, 16);
             empty.setText("No documents found in /" + collectionName + " yet.\n"
-                    + "Add items to cart, place an order, or tap 'Load 40 Products & Categories into Firebase' on Home.");
+                    + "Add items to cart, place an order, or tap 'Seed 40 Products' in the Host Control Center.");
             binding.layoutDbDocuments.addView(empty);
             return;
         }

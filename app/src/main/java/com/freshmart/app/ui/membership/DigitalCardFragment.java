@@ -31,6 +31,7 @@ public class DigitalCardFragment extends BaseFragment<FragmentDigitalCardBinding
     private MainViewModel viewModel;
     private final SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy", Locale.US);
     private String currentMemberId = "FM-BASIC";
+    private String lastQrPayload = null;
 
     @NonNull
     @Override
@@ -78,9 +79,18 @@ public class DigitalCardFragment extends BaseFragment<FragmentDigitalCardBinding
                 ? sub.getQrPayload()
                 : "FRESHMART|" + uid + "|" + currentMemberId + "|" + planCode;
 
-        Bitmap qr = QrCodeHelper.generateQrBitmap(qrPayload, 520);
-        if (qr != null) {
-            binding.ivQrCode.setImageBitmap(qr);
+        if (!qrPayload.equals(lastQrPayload)) {
+            lastQrPayload = qrPayload;
+            appContainer().getExecutorService().execute(() -> {
+                Bitmap qr = QrCodeHelper.generateQrBitmap(qrPayload, 520);
+                if (qr != null && isAdded()) {
+                    requireActivity().runOnUiThread(() -> {
+                        if (binding != null && qrPayload.equals(lastQrPayload)) {
+                            binding.ivQrCode.setImageBitmap(qr);
+                        }
+                    });
+                }
+            });
         }
     }
 
